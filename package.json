@@ -1,0 +1,34 @@
+{
+  "name": "vibe-water",
+  "version": "0.1.0",
+  "description": "A tiny firefighter for your AI coding agents. Local token tracking and water scenarios.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "vibe-water": "cli.cjs"
+  },
+  "main": "src/main.cjs",
+  "files": [
+    "src",
+    "cli.cjs",
+    "adapters",
+    "docs",
+    "assets"
+  ],
+  "scripts": {
+    "start": "node cli.cjs",
+    "demo": "node cli.cjs --demo",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "electron": "45.7.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yxonyx/vibe-water.git"
+  },
+  "homepage": "https://github.com/Yxonyx/vibe-water"
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Vibe Water</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <b>VIBE <em>WATER</em></b
+      ><small id="status"></small><span></span
+      ><button id="compact" title="Toggle mini view">▣</button
+      ><button id="min" title="Minimize">−</button
+      ><button id="quit" title="Quit">×</button>
+    </header>
+    <canvas width="160" height="52"></canvas>
+    <section>
+      <div><small id="label"></small><strong id="total"></strong></div>
+      <p id="quip"></p>
+    </section>
+    <main>
+      <nav id="modes"></nav>
+      <div class="row">
+        <nav id="periods"></nav>
+        <select aria-label="Energy scenario" title="Assumed model class">
+          <option>Small</option>
+          <option selected>Mid</option>
+          <option>Frontier</option>
+        </select>
+      </div>
+      <div id="details"></div>
+      <div id="agents"></div>
+      <footer>
+        <div>
+          <small>Lifetime milestone</small>
+          <div id="rank"></div>
+          <progress></progress>
+        </div>
+        <button id="share">Save card ↗</button>
+      </footer>
+    </main>
+    <script type="module" src="ui.js"></script>
+  </body>
+</html>
