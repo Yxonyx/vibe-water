@@ -31,7 +31,7 @@ else
     const { x, y, width } = screen.getPrimaryDisplay().workArea
     win = new BrowserWindow({
       width: 264,
-      height: 32,
+      height: 96,
       x: x + width - 284,
       y: y + 22,
       frame: false,
@@ -51,11 +51,11 @@ else
     ipcMain.on('action', (_, a) => {
       if (a === 'quit') app.quit()
       if (a === 'min') win.minimize()
-      if (['idle', 'compact', 'expand'].includes(a)) {
+      if (['compact', 'expand'].includes(a)) {
         const b = win.getBounds(),
           area = screen.getDisplayMatching(b).workArea
         const width = a === 'expand' ? 424 : 264,
-          height = a === 'expand' ? 554 : a === 'compact' ? 96 : 32
+          height = a === 'expand' ? 554 : 96
         const x = Math.max(
           area.x,
           Math.min(area.x + area.width - width, b.x + b.width - width),

@@ -33,7 +33,7 @@ On macOS you can also double-click **Vibe Water.command** in the checkout with N
 
 ## On hose duty
 
-Drag the title bar to park it over your editor. It starts as a 264 × 32 strip and grows to 264 × 96 during activity. Click **▣** for details or to return to mini mode. Live shows session totals for currently active agents. Session, Today and Lifetime include finished work. Starts and stops come from log events. Without a stop signal, a turn expires after two minutes of silence. Usage-only integrations flash briefly. Hover an agent for token details. The GIF above uses three simulated views side by side.
+Drag the title bar to park it over your editor. Mini mode stays at 264 × 96. When work stops, the firefighter stays visible and the hose shuts off. Click **▣** for details or to return to mini mode. Live shows session totals for currently active agents. Session, Today and Lifetime include finished work. Starts and stops come from log events. Without a stop signal, a turn expires after two minutes of silence. Usage-only integrations flash briefly. Hover an agent for token details. The GIF above uses three simulated views side by side.
 
 | Agent | How it connects |
 | --- | --- |

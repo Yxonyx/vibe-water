@@ -81,7 +81,7 @@ let last = 0,
 function render() {
   const names = stats.active || []
   const active = names.length > 0
-  const nextLayout = compact ? (active ? 'compact' : 'idle') : 'expand'
+  const nextLayout = compact ? 'compact' : 'expand'
   if (layout !== nextLayout) {
     layout = nextLayout
     document.body.classList.toggle('mini', compact)
@@ -89,7 +89,7 @@ function render() {
   }
   $('#live').textContent = names
     .map((n) => n.replace(' Code', '').replace(' Build', ''))
-    .join(' + ')
+    .join(' + ') || 'All quiet.'
   const rows =
     period === 'Live'
       ? (stats.session || []).filter((r) => names.includes(r.agent))
