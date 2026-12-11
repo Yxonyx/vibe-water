@@ -76,7 +76,7 @@ function* files(dir, agent, depth = 0) {
   }
 }
 // Read only complete lines. Skip existing history on first scan.
-export function watcher(db, sources = roots()) {
+export function watcher(db, sources = roots(), tracker = activityTracker()) {
   const cursors = new Map()
   let initial = true
   return function poll() {
@@ -115,7 +115,10 @@ export function watcher(db, sources = roots()) {
                     x,
                     c.context,
                   )
-                  if (db.add(e, path)) changed = true
+                  const added = db.add(e, path)
+                  if (added) changed = true
+                  if (agent !== 'bridge' || added)
+                    tracker.observe(e?.agent || agent, path, x, added)
                 } catch {
                   errors++
                 }
@@ -136,5 +139,65 @@ export function watcher(db, sources = roots()) {
       }
     initial = false
     return { changed, errors }
+  }
+}
+
+// A completion closes only its own stream. Expire abandoned turns.
+export function activityTracker() {
+  const streams = new Map()
+  return {
+    observe(agent, path, x, event, now = Date.now()) {
+      const key = agent + '|' + path
+      const kind =
+        agent === 'Codex'
+          ? x.payload?.type
+          : agent === 'Grok Build'
+            ? x.params?.update?.sessionUpdate
+            : x.type
+      const done =
+        agent === 'Codex'
+          ? ['task_complete', 'turn_aborted', 'task_cancelled'].includes(kind)
+          : agent === 'Grok Build'
+            ? kind === 'turn_completed'
+            : agent === 'Claude Code' &&
+              (x.message?.stop_reason === 'end_turn' ||
+                x.subtype === 'turn_duration')
+      if (done) {
+        streams.delete(key)
+        return
+      }
+      const working =
+        agent === 'Codex'
+          ? [
+              'task_started',
+              'turn_context',
+              'function_call',
+              'custom_tool_call',
+              'reasoning',
+              'agent_message',
+            ].includes(kind)
+          : agent === 'Grok Build'
+            ? [
+                'user_message_chunk',
+                'agent_message_chunk',
+                'agent_thought_chunk',
+                'tool_call',
+                'tool_call_update',
+              ].includes(kind)
+            : agent === 'Claude Code' &&
+              ['user', 'api-request', 'assistant'].includes(kind)
+      if (working || event)
+        streams.set(key, {
+          agent,
+          expires: now + (working || streams.has(key) ? 120000 : 8000),
+        })
+    },
+    active(now = Date.now()) {
+      const names = new Set()
+      for (const [key, s] of streams)
+        if (s.expires <= now) streams.delete(key)
+        else names.add(s.agent)
+      return [...names]
+    },
   }
 }

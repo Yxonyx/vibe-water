@@ -7,19 +7,21 @@ let win, db, timer
 if (!app.requestSingleInstanceLock()) app.quit()
 else
   app.whenReady().then(async () => {
-    const { store, watcher } = await import('./store.js')
+    const { store, watcher, activityTracker } = await import('./store.js')
     const start = Date.now()
     if (!demo) {
       const dir = path.join(require('node:os').homedir(), '.vibe-water')
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
       db = store(path.join(dir, 'usage.sqlite'))
-      const poll = watcher(db)
+      const tracker = activityTracker()
+      const poll = watcher(db, undefined, tracker)
       poll()
       let errors = 0
       timer = setInterval(() => {
         errors += poll().errors
-      }, 1800)
+      }, 900)
       ipcMain.handle('stats', () => ({
+        active: tracker.active(),
         session: db.rows(start),
         today: db.rows(new Date().setHours(0, 0, 0, 0)),
         lifetime: db.rows(0),
@@ -28,9 +30,9 @@ else
     }
     const { x, y, width } = screen.getPrimaryDisplay().workArea
     win = new BrowserWindow({
-      width: 424,
-      height: 554,
-      x: x + width - 444,
+      width: 264,
+      height: 32,
+      x: x + width - 284,
       y: y + 22,
       frame: false,
       resizable: false,
@@ -49,8 +51,18 @@ else
     ipcMain.on('action', (_, a) => {
       if (a === 'quit') app.quit()
       if (a === 'min') win.minimize()
-      if (a === 'compact' || a === 'expand')
-        win.setSize(424, a === 'compact' ? 246 : 554)
+      if (['idle', 'compact', 'expand'].includes(a)) {
+        const b = win.getBounds(),
+          area = screen.getDisplayMatching(b).workArea
+        const width = a === 'expand' ? 424 : 264,
+          height = a === 'expand' ? 554 : a === 'compact' ? 96 : 32
+        const x = Math.max(
+          area.x,
+          Math.min(area.x + area.width - width, b.x + b.width - width),
+        )
+        const y = Math.max(area.y, Math.min(area.y + area.height - height, b.y))
+        win.setBounds({ x, y, width, height })
+      }
     })
     ipcMain.handle('save', async (_, url) => {
       if (

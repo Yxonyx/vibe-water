@@ -3,8 +3,8 @@ import { estimate, ranks, summarize, modelClass } from './core.js'
 const $ = (s) => document.querySelector(s)
 const demo = new URLSearchParams(location.search).get('demo') === '1'
 let mode = 'Science',
-  period = 'Session',
-  compact = false,
+  period = 'Live',
+  compact = true,
   stats = {},
   power = 0,
   level = 0,
@@ -52,14 +52,17 @@ function controls(id, choices, select) {
   nav.firstChild.className = 'active'
 }
 controls('#modes', ['Science', 'Doomer', 'Garden'], (s) => (mode = s))
-controls('#periods', ['Session', 'Today', 'Lifetime'], (s) => (period = s))
+controls(
+  '#periods',
+  ['Live', 'Session', 'Today', 'Lifetime'],
+  (s) => (period = s),
+)
 $('select').onchange = render
 for (const a of ['min', 'quit'])
   $('#' + a).onclick = () => window.water.action(a)
 $('#compact').onclick = () => {
   compact = !compact
-  $('main').hidden = compact
-  window.water.action(compact ? 'compact' : 'expand')
+  render()
 }
 const fake = ['Claude Code', 'Codex', 'Grok Build'].map((agent, i) => ({
   agent,
@@ -73,9 +76,24 @@ const fake = ['Claude Code', 'Codex', 'Grok Build'].map((agent, i) => ({
   unknown: 0,
 }))
 const sum = (rows, key) => rows.reduce((s, r) => s + r[key], 0)
-let last = 0
+let last = 0,
+  layout
 function render() {
-  const rows = stats[period.toLowerCase()] || []
+  const names = stats.active || []
+  const active = names.length > 0
+  const nextLayout = compact ? (active ? 'compact' : 'idle') : 'expand'
+  if (layout !== nextLayout) {
+    layout = nextLayout
+    document.body.classList.toggle('mini', compact)
+    window.water.action(layout)
+  }
+  $('#live').textContent = names
+    .map((n) => n.replace(' Code', '').replace(' Build', ''))
+    .join(' + ')
+  const rows =
+    period === 'Live'
+      ? (stats.session || []).filter((r) => names.includes(r.agent))
+      : stats[period.toLowerCase()] || []
   const profile = $('select').value
   const calc = (r) => estimate(r, profile)
   const e = summarize(rows, profile),
@@ -85,8 +103,7 @@ function render() {
   const next = ranks.find(([goal]) => goal > life)
   level = Math.min(1, Math.log10(1 + life) / 3)
   const current = stats.session || []
-  const at = Math.max(0, ...current.map((r) => r.at))
-  const active = Date.now() - at < 8500
+
   const wh = current.reduce((s, r) => s + calc(r).wh, 0)
   if (wh !== last || !active)
     power = active ? Math.min(1, 0.25 + Math.sqrt(Math.abs(wh - last))) : 0
@@ -127,7 +144,15 @@ function render() {
   )
   const box = $('#agents')
   box.replaceChildren()
-  if (!rows.length)
+  if (period === 'Live')
+    for (const name of names)
+      if (!rows.some((r) => r.agent === name)) {
+        const pending = document.createElement('div')
+        pending.className = 'agent'
+        pending.textContent = name + ' · Waiting for usage'
+        box.append(pending)
+      }
+  if (!box.children.length)
     box.textContent =
       'Listening for new usage. Existing logs stay out of the totals.'
   for (const row of rows) {
@@ -187,13 +212,14 @@ function render() {
 }
 async function refresh() {
   if (demo) {
-    const r = fake[Math.floor(Date.now() / 1000) % 3]
+    const index = Math.floor(performance.now() / 6000) % 3
+    const r = fake[index]
     r.at = Date.now()
     r.input += 600
     r.output += 200
     r.cache += 1250
     r.events++
-    stats = { session: fake, today: fake, lifetime: fake }
+    stats = { active: [r.agent], session: fake, today: fake, lifetime: fake }
   } else stats = await window.water.stats()
   render()
 }

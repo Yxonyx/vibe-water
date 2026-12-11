@@ -160,3 +160,52 @@ progress {
   text-overflow: ellipsis;
   text-transform: none;
 }
+#live {
+  display: none;
+}
+.mini header {
+  height: 32px;
+  padding: 0 6px 0 9px;
+  gap: 2px;
+}
+.mini header b {
+  font-size: 11px;
+}
+.mini header button {
+  padding: 0 5px;
+}
+.mini #status {
+  font-size: 9px;
+}
+.mini main,
+.mini #quip,
+.mini #label {
+  display: none;
+}
+.mini canvas {
+  width: 128px;
+  height: 64px;
+  object-fit: contain;
+  float: left;
+}
+.mini #live {
+  display: block;
+  position: absolute;
+  left: 131px;
+  top: 40px;
+  width: 130px;
+  font-size: 10px;
+  color: #ffdc81;
+  line-height: 12px;
+}
+.mini section {
+  height: 64px;
+  background: none;
+  padding: 26px 0 0 4px;
+}
+.mini strong {
+  font-size: 16px;
+}
+#periods button {
+  padding-inline: 6px;
+}

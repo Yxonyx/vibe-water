@@ -204,3 +204,20 @@ test('Codex tracks model changes per turn without multiplying effort', (t) => {
   assert.equal(summarize(rows, 'Mid').wh, 2 * estimate(rows[0]).wh)
   db.close()
 })
+
+import { activityTracker } from '../src/store.js'
+test('live agents overlap and finish independently', () => {
+  const t = activityTracker()
+  t.observe('Codex', 'a', { payload: { type: 'task_started' } }, false, 0)
+  t.observe(
+    'Grok Build',
+    'b',
+    { params: { update: { sessionUpdate: 'agent_thought_chunk' } } },
+    false,
+    10,
+  )
+  assert.deepEqual(t.active(20), ['Codex', 'Grok Build'])
+  t.observe('Codex', 'a', { payload: { type: 'task_complete' } }, false, 30)
+  assert.deepEqual(t.active(40), ['Grok Build'])
+  assert.deepEqual(t.active(121000), [])
+})
