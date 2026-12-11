@@ -133,10 +133,7 @@ export function scene(
   line(35, 35 + bob, 44, 29 + bob, 4, ink)
   line(36, 35 + bob, 44, 30 + bob, 2, '#a4aed5')
   r(42, 28 + bob, 5, 5, gold)
-  if (!power) {
-    r(47, 32 + ((t * 9) % 12), 1, 2, water)
-    return
-  }
+  if (!power) return
   const size = Math.max(1, Math.min(5, Math.round(power * 4)))
   for (let i = 0; i < 76; i++) {
     const u = i / 75,

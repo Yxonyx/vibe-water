@@ -221,3 +221,14 @@ test('live agents overlap and finish independently', () => {
   assert.deepEqual(t.active(40), ['Grok Build'])
   assert.deepEqual(t.active(121000), [])
 })
+
+import { scene } from '../src/art.js'
+test('idle scenes have no hose water or flames in any mode', () => {
+  for (const mode of ['Science', 'Doomer', 'Garden']) {
+    const colors = new Set()
+    const ctx = { fillRect() { colors.add(this.fillStyle) } }
+    scene({ getContext: () => ctx }, 1, 0, mode)
+    assert(!colors.has('#4de0ff'))
+    assert(!colors.has('#ff553c'))
+  }
+})

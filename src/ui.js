@@ -108,6 +108,7 @@ function render() {
   if (wh !== last || !active)
     power = active ? Math.min(1, 0.25 + Math.sqrt(Math.abs(wh - last))) : 0
   if (active && !power) power = 0.35
+  updateScene()
   last = wh
   $('#status').textContent = demo
     ? '● DEMO'
@@ -115,7 +116,7 @@ function render() {
       ? '⚠ Log gaps'
       : active
         ? '● Live'
-        : '● Listening'
+        : '● Hose off'
   $('#label').textContent = parody
     ? 'PARODY ×1000'
     : period + ' · est. ' + profile
@@ -125,7 +126,7 @@ function render() {
       : volume(e.ml * (parody ? 1000 : 1))
   $('#quip').textContent = active
     ? quips[Math.floor(Date.now() / 5500) % quips.length]
-    : 'Hose ready. Waiting for new agent activity.'
+    : 'No tokens burning. The hose is off.'
   $('#details').textContent =
     'Small–frontier: ' +
     volume(e.low) +
@@ -154,7 +155,7 @@ function render() {
       }
   if (!box.children.length)
     box.textContent =
-      'Listening for new usage. Existing logs stay out of the totals.'
+      period === 'Live' ? 'All quiet. Waiting for the next prompt.' : 'No usage recorded for this period.'
   for (const row of rows) {
     const el = document.createElement('div')
     el.className = 'agent'
@@ -223,13 +224,28 @@ async function refresh() {
   } else stats = await window.water.stats()
   render()
 }
+const canvas = $('canvas')
+let animation, idleFrame
+function updateScene() {
+  if (power) {
+    if (!animation) {
+      idleFrame = null
+      const draw = () => scene(canvas, performance.now() / 1000, power, mode, level)
+      draw()
+      animation = setInterval(draw, 80)
+    }
+    return
+  }
+  clearInterval(animation)
+  animation = null
+  const key = mode + ':' + level
+  if (key !== idleFrame) {
+    scene(canvas, 0, 0, mode, level)
+    idleFrame = key
+  }
+}
 refresh()
 setInterval(refresh, 1000)
-const canvas = $('canvas')
-setInterval(
-  () => scene(canvas, performance.now() / 1000, power, mode, level),
-  80,
-)
 $('#share').onclick = () => {
   const out = document.createElement('canvas')
   out.width = 1000
