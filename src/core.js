@@ -128,6 +128,9 @@ export function normalize(agent, x, context = {}) {
 
 export function modelClass(model = '') {
   const name = (model || '').toLowerCase().split('/').pop()
+  if (/^haiku(?:-|$)/.test(name)) return 'Small'
+  if (/^sonnet(?:-|$)/.test(name)) return 'Mid'
+  if (/^(opus|astra)(?:-|$)/.test(name)) return 'Frontier'
   if (/^(gpt-|o[134]|claude-|gemini-|grok-)/.test(name)) {
     if (/(^|[-.])(mini|nano|haiku|lite)(-|$)/.test(name)) return 'Small'
     if (/sonnet|flash|fast/.test(name)) return 'Mid'

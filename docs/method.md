@@ -21,7 +21,7 @@ facility Wh      = effective tokens × class factor / 1,000
 | Mid (fallback) | 0.2357 |
 | Frontier | 0.8777 |
 
-The divisor corrects for input already included in the benchmark. Auto (default) estimates each model group separately before summing. The name mapping is a project heuristic, without provider calibration. Mini, nano, Haiku and Lite suggest Small. Sonnet, Flash and Fast suggest Mid. Opus, GPT-5/6, selected o-series, Grok 4–9 and Gemini Pro suggest Frontier. See modelClass in core.js for precedence. Unknown models, older records and mixed Grok reports fall back to Mid. Manual selection overrides all rows.
+The divisor corrects for input already included in the benchmark. Auto (default) estimates each model group separately before summing. The name mapping is a project heuristic, without provider calibration. Mini, nano, Haiku and Lite suggest Small. Sonnet, Flash and Fast suggest Mid. Opus, Astra, GPT-5/6, selected o-series, Grok 4–9 and Gemini Pro suggest Frontier. See modelClass in core.js for precedence. Unknown models, older records and mixed Grok reports fall back to Mid. Manual selection overrides all rows.
 
 Codex uses the latest observed turn_context in each log. Starting mid-turn can leave the model unknown until the next turn. The effort label describes a setting. It never multiplies measured tokens. Claude thinking tokens and Codex reasoning tokens are subsets of output. Hover a row for the energy share attributed to reported reasoning at the same per-output weight. Missing breakdowns contribute no separately attributed reasoning. Total output still counts. We do not infer a provider's hardware or model class from the name of an app.
 

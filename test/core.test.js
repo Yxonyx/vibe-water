@@ -232,3 +232,16 @@ test('idle scenes have no hose water or flames in any mode', () => {
     assert(!colors.has('#ff553c'))
   }
 })
+
+test('Auto maps short names and provider IDs consistently for identical workloads', () => {
+  const ml = model => estimate({model, input:1130, cache:0, output:1000}, 'Auto').ml
+  for (const [tier, models] of [
+    ['Small', ['Haiku','anthropic/claude-haiku-4','gpt-5-mini','gemini-2.5-flash-lite']],
+    ['Mid', ['Sonnet','claude-sonnet-4','gemini-2.5-flash','grok-4-fast']],
+    ['Frontier', ['Opus','claude-opus-5-5','Astra','gpt-6.3-astra','gemini-2.5-pro','grok-4']],
+  ]) {
+    for (const model of models) assert.equal(modelClass(model),tier,model)
+  }
+  assert(ml('Haiku') < ml('Sonnet') && ml('Sonnet') < ml('Opus'))
+  assert.equal(ml('Astra'),ml('gpt-6.3-astra'))
+})
