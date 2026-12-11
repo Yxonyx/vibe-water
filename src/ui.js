@@ -1,5 +1,5 @@
 import { scene } from './art.js'
-import { estimate, ranks } from './core.js'
+import { estimate, ranks, summarize, modelClass } from './core.js'
 const $ = (s) => document.querySelector(s)
 const demo = new URLSearchParams(location.search).get('demo') === '1'
 let mode = 'Science',
@@ -67,7 +67,8 @@ const fake = ['Claude Code', 'Codex', 'Grok Build'].map((agent, i) => ({
   input: 1200 + i * 600,
   cache: 600,
   output: 800,
-  reasoning: 0,
+  model: ['claude-sonnet-4', 'gpt-5-mini', 'grok-4'][i],
+  reasoning: 200,
   events: 1,
   unknown: 0,
 }))
@@ -77,15 +78,7 @@ function render() {
   const rows = stats[period.toLowerCase()] || []
   const profile = $('select').value
   const calc = (r) => estimate(r, profile)
-  const total = rows.reduce(
-    (s, r) => ({
-      input: s.input + r.input,
-      cache: s.cache + r.cache,
-      output: s.output + r.output,
-    }),
-    { input: 0, cache: 0, output: 0 },
-  )
-  const e = calc(total),
+  const e = summarize(rows, profile),
     parody = mode === 'Doomer'
   const life = (stats.lifetime || []).reduce((s, r) => s + calc(r).ml, 0)
   const rank = ranks.filter(([goal]) => goal <= life).at(-1)
@@ -140,7 +133,17 @@ function render() {
   for (const row of rows) {
     const el = document.createElement('div')
     el.className = 'agent'
+    const tier =
+      profile === 'Auto' ? modelClass(row.model) || 'Mid fallback' : profile
     el.title =
+      (row.model || 'Unknown model') +
+      ' · ' +
+      tier +
+      ' · ' +
+      (row.effort || 'unspecified') +
+      ' effort · ' +
+      fmt(calc(row).reasoningWh) +
+      ' Wh from reported reasoning · ' +
       row.input +
       ' uncached input · ' +
       row.cache +
@@ -157,7 +160,22 @@ function render() {
       ? 'Activity only'
       : (row.input + row.cache + row.output).toLocaleString('en-US') + ' tokens'
     amount.textContent = row.unknown ? 'Unknown' : volume(calc(row).ml)
-    el.append(row.agent, tokens, amount)
+    const label = document.createElement('div')
+    label.textContent = row.agent
+    const sub = document.createElement('small')
+    sub.textContent = row.unknown
+      ? 'Activity only'
+      : (row.model || 'Unknown') +
+        ' · ' +
+        tier +
+        (row.effort ? ' · ' + row.effort : '')
+    label.append(sub)
+    if (row.reasoning)
+      tokens.append(
+        document.createElement('br'),
+        row.reasoning.toLocaleString('en-US') + ' reasoning',
+      )
+    el.append(label, tokens, amount)
     box.append(el)
   }
   $('#rank').textContent = rank?.[1] || 'First Drop at 1 mL'

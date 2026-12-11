@@ -10,12 +10,18 @@ export function store(path) {
   db.exec(`CREATE TABLE IF NOT EXISTS events (
     key TEXT PRIMARY KEY, agent TEXT, at INTEGER, input INTEGER, output INTEGER,
     cache INTEGER, reasoning INTEGER, activity INTEGER)`)
+  const columns = db.prepare('PRAGMA table_info(events)').all()
+  for (const name of ['model', 'effort']) {
+    if (!columns.some((c) => c.name === name))
+      db.exec('ALTER TABLE events ADD COLUMN ' + name + ' TEXT')
+  }
   const insert = db.prepare(
-    'INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?,?,?)',
+    'INSERT OR IGNORE INTO events (key,agent,at,input,output,cache,reasoning,activity,model,effort) VALUES(?,?,?,?,?,?,?,?,?,?)',
   )
-  const query = db.prepare(`SELECT agent, max(at) AS at, sum(input) AS input,
+  const query =
+    db.prepare(`SELECT agent, model, effort, max(at) AS at, sum(input) AS input,
     sum(output) AS output, sum(cache) AS cache, sum(reasoning) AS reasoning,
-    count(*) AS events, sum(activity) AS unknown FROM events WHERE at>=? GROUP BY agent ORDER BY at DESC`)
+    count(*) AS events, sum(activity) AS unknown FROM events WHERE at>=? GROUP BY agent, model, effort ORDER BY at DESC`)
   return {
     add(e, file = '', at = Date.now()) {
       if (!e) return false
@@ -31,6 +37,8 @@ export function store(path) {
         e.cache,
         e.reasoning,
         +e.activity,
+        e.model ?? null,
+        e.effort ?? null,
       ).changes
     },
     rows: (since) => query.all(since),
@@ -96,7 +104,17 @@ export function watcher(db, sources = roots()) {
               if (!c.skip) {
                 try {
                   const x = JSON.parse(bytes.toString('utf8', start, end))
-                  const e = normalize(agent === 'bridge' ? x.agent : agent, x)
+                  if (agent === 'Codex' && x.type === 'turn_context') {
+                    c.context = {
+                      model: x.payload?.model,
+                      effort: x.payload?.effort,
+                    }
+                  }
+                  const e = normalize(
+                    agent === 'bridge' ? x.agent : agent,
+                    x,
+                    c.context,
+                  )
                   if (db.add(e, path)) changed = true
                 } catch {
                   errors++

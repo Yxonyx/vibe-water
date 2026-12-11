@@ -49,7 +49,7 @@ Start Vibe Water **before** your next prompt. Existing log history is skipped. S
 
 ## Pick your coping mechanism
 
-- **Science** shows a model-class scenario, cooling and electricity estimates, and a small-to-frontier comparison. Change the class to recalculate every period.
+- **Science** shows a model-class scenario, cooling and electricity estimates, and a small-to-frontier comparison. Auto groups events by reported model and effort and uses [heuristic class assignments](docs/method.md). Unknown models show Mid fallback. Hover for reasoning energy. Manual class selection recalculates every period.
 - **Doomer** multiplies the headline by 1,000 for dramatic effect. The breakdown and milestones stay sober.
 - **Garden** grows a tiny rooftop garden as the lifetime estimate climbs.
 
@@ -59,7 +59,7 @@ Unlock seven titles from **First Drop** to **AGI Irrigation Department**. Save a
 
 A token log cannot tell you where a request ran or how a facility was cooled. The [calculation](docs/method.md) combines published benchmark assumptions with water proxies. The range compares scenarios. Actual consumption could fall outside it.
 
-Live mode parses new log lines locally. Vibe Water stores counters, timestamps, agent names and hashed event identifiers in `~/.vibe-water/`. It does not save prompts or code. Optional adapters append usage records there too. Quit and remove that folder to reset your data. Disable any installed hooks or plugins first. Demo mode never opens the usage database.
+Live mode parses new log lines locally. Vibe Water stores counters, timestamps, agent names, model IDs, effort levels and hashed event identifiers in `~/.vibe-water/`. It does not save prompts or code. Optional adapters append usage records there too. Quit and remove that folder to reset your data. Disable any installed hooks or plugins first. Demo mode never opens the usage database.
 
 ## Join the fire department
 

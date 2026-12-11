@@ -150,3 +150,13 @@ progress {
 #share {
   color: #69e8ff;
 }
+.agent > div {
+  width: 176px;
+}
+.agent > div small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: none;
+}

@@ -159,3 +159,48 @@ test('lifetime survives restart with no raw keys', (t) => {
   assert.equal(db.rows(0)[0].output, 2)
   db.close()
 })
+
+import { summarize, modelClass } from '../src/core.js'
+test('Auto sums individual model estimates, including thinking once', () => {
+  const a = normalize('Claude Code', {
+    type: 'assistant',
+    message: {
+      id: 'a',
+      model: 'claude-opus-4',
+      usage: {
+        input_tokens: 0,
+        output_tokens: 1339,
+        output_tokens_details: { thinking_tokens: 500 },
+      },
+    },
+  })
+  const b = { ...a, model: 'gpt-5-mini' }
+  const e = summarize([a, b], 'Auto')
+  assert.equal(e.wh, 0.8777 + 0.072)
+  assert.equal(a.reasoning, 500)
+  assert(Math.abs(e.reasoningWh - (e.wh * 500) / 1339) < 1e-10)
+  assert.equal(modelClass('unknown'), null)
+  assert.equal(estimate({ ...a, model: null }, 'Auto').wh, 0.2357)
+})
+test('Codex tracks model changes per turn without multiplying effort', (t) => {
+  const dir = temp(t),
+    db = store(':memory:'),
+    poll = watcher(db, [['Codex', dir]])
+  poll()
+  for (const [i, model] of ['gpt-5-mini', 'gpt-5'].entries()) {
+    const x = structuredClone(codex)
+    x.payload.info.total_token_usage.total_tokens += i
+    appendFileSync(
+      join(dir, 'a.jsonl'),
+      [{ type: 'turn_context', payload: { model, effort: 'high' } }, x]
+        .map((v) => JSON.stringify(v))
+        .join('\n') + '\n',
+    )
+    poll()
+  }
+  const rows = db.rows(0)
+  assert.equal(rows.length, 2)
+  assert(rows.every((r) => r.effort === 'high'))
+  assert.equal(summarize(rows, 'Mid').wh, 2 * estimate(rows[0]).wh)
+  db.close()
+})

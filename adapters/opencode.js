@@ -16,6 +16,7 @@ export const VibeWater = async () => ({
     const t = m.tokens
     const row = {
       agent: 'OpenCode',
+      model: m.modelID,
       id: createHash('sha256').update(m.id).digest('hex'),
       input: t.input + (t.cache?.write || 0),
       cache: t.cache?.read || 0,
